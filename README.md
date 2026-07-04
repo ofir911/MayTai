@@ -17,7 +17,7 @@
 ```bash
 npm install
 cp .env.example .env        # ואז מדביקים את ה-DATABASE_URL האמיתי מ-Neon
-npx prisma migrate dev --name init   # פעם ראשונה בלבד - יוצר את הטבלאות
+npx prisma migrate deploy   # מריץ את המיגרציה הקיימת (prisma/migrations) על המסד שלכם
 npm run dev
 ```
 
@@ -25,17 +25,13 @@ npm run dev
 
 ## פריסה ל-Vercel (כדי לקבל קישור ציבורי)
 
-1. **מסד נתונים**: צרו DB חינמי ב-[Neon](https://neon.tech) (או Vercel Postgres / Supabase) והעתיקו את מחרוזת ה-connection (עם `?sslmode=require`).
-2. **הרצת המיגרציה פעם אחת מקומית** מול המסד האמיתי, כדי ליצור את קובצי המיגרציה ולהעלות אותם ל-git:
-   ```bash
-   DATABASE_URL="<המחרוזת מ-Neon>" npx prisma migrate dev --name init
-   git add prisma/migrations && git commit -m "Add initial Postgres migration"
-   git push
-   ```
-3. **ייבוא הפרויקט ל-Vercel**: [vercel.com/new](https://vercel.com/new) → מחברים את ה-GitHub repo הזה (ענף `claude/taylive-world-cup-app-oquw9b`).
-4. **משתני סביבה בפרויקט ב-Vercel**: מוסיפים לפחות `DATABASE_URL` (אותה מחרוזת מ-Neon). שאר המשתנים (`SCORES_PROVIDER` וכו') אופציונליים.
-5. **Deploy**. Vercel מזהה אוטומטית את הסקריפט `vercel-build` (מריץ `prisma migrate deploy` ואז בונה את האתר), אז הטבלאות יתעדכנו אוטומטית בכל דיפלוי.
-6. בסיום תקבלו קישור ציבורי בפורמט `https://<project-name>.vercel.app`.
+מיגרציית ה-DB הראשונית כבר קיימת ב-`prisma/migrations` (נוצרה ונבדקה מול Postgres אמיתי), אז אין צורך ליצור אותה שוב - רק:
+
+1. **מסד נתונים**: צרו DB חינמי ב-[Neon](https://neon.tech) (כניסה עם GitHub) והעתיקו את מחרוזת ה-connection (עם `?sslmode=require`).
+2. **ייבוא הפרויקט ל-Vercel**: [vercel.com/new](https://vercel.com/new) → **Continue with GitHub** → מחברים את ה-repo `ofir911/MayTai` (ענף `claude/taylive-world-cup-app-oquw9b`).
+3. **משתני סביבה בפרויקט ב-Vercel**: מוסיפים `DATABASE_URL` (אותה מחרוזת מ-Neon). שאר המשתנים (`SCORES_PROVIDER` וכו') אופציונליים.
+4. **Deploy**. Vercel מזהה אוטומטית את הסקריפט `vercel-build` (מריץ `prisma migrate deploy` ואז בונה את האתר), אז הטבלאות ייווצרו אוטומטית בדיפלוי הראשון.
+5. בסיום תקבלו קישור ציבורי בפורמט `https://<project-name>.vercel.app`.
 
 ## הגדרות סביבה (`.env`, ראו `.env.example`)
 
