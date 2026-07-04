@@ -1,0 +1,101 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  FINISHED
+}
+
+enum Stage {
+  GROUP
+  ROUND_OF_32
+  ROUND_OF_16
+  QUARTER_FINAL
+  SEMI_FINAL
+  THIRD_PLACE
+  FINAL
+}
+
+model User {
+  id          String   @id @default(cuid())
+  deviceId    String   @unique
+  nickname    String
+  createdAt   DateTime @default(now())
+
+  predictions Prediction[]
+  memberships GroupMember[]
+  ownedGroups Group[]      @relation("GroupOwner")
+}
+
+model Group {
+  id         String   @id @default(cuid())
+  name       String
+  inviteCode String   @unique
+  createdAt  DateTime @default(now())
+
+  ownerId String
+  owner   User   @relation("GroupOwner", fields: [ownerId], references: [id])
+
+  members GroupMember[]
+}
+
+model GroupMember {
+  id       String   @id @default(cuid())
+  joinedAt DateTime @default(now())
+
+  userId  String
+  user    User   @relation(fields: [userId], references: [id])
+  groupId String
+  group   Group  @relation(fields: [groupId], references: [id])
+
+  @@unique([userId, groupId])
+}
+
+model Match {
+  id         String      @id @default(cuid())
+  externalId String      @unique
+  stage      Stage
+  groupName  String?
+  homeTeam   String
+  awayTeam   String
+  homeFlag   String
+  awayFlag   String
+  venue      String?
+  kickoffAt  DateTime
+  status     MatchStatus @default(SCHEDULED)
+  minute     Int?
+  homeScore  Int?
+  awayScore  Int?
+  updatedAt  DateTime    @updatedAt
+
+  predictions Prediction[]
+}
+
+model Prediction {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  homeScore Int
+  awayScore Int
+  points    Int?
+
+  userId  String
+  user    User   @relation(fields: [userId], references: [id])
+  matchId String
+  match   Match  @relation(fields: [matchId], references: [id])
+
+  @@unique([userId, matchId])
+}
