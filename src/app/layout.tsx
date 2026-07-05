@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TayLive – מונדיאל 2026 בלייב",
+  title: "Tay May Live – מונדיאל 2026 בלייב",
   description:
     "תוצאות לייב מהמונדיאל 2026, משחק ניחושים עם חברים, וקבוצות עם הזמנה בקישור וברקוד.",
 };
@@ -44,8 +44,8 @@ export default async function RootLayout({
           <Header />
           <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">{children}</main>
           <footer className="border-t border-slate-800/80 px-4 py-4 text-center text-xs text-slate-500">
-            TayLive · אפליקציית אוהדים לא רשמית למונדיאל 2026. קישורי הצפייה בלייב מובילים לאתר
-            חיצוני ואינם באחריות TayLive.
+            Tay May Live · אפליקציית אוהדים לא רשמית למונדיאל 2026. קישורי הצפייה בלייב מובילים לאתר
+            חיצוני ואינם באחריות Tay May Live.
           </footer>
           <NicknameGate>{null}</NicknameGate>
         </UserProvider>

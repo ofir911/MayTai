@@ -17,7 +17,7 @@ export default function LeaderboardPage() {
     <div className="flex flex-col gap-6">
       <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-l from-amber-500/10 to-transparent p-5">
         <h1 className="text-2xl font-extrabold text-slate-50">🏆 לוח התוצאות הגלובלי</h1>
-        <p className="mt-1 text-sm text-slate-400">כל המנחשים ב-TayLive, מדורגים לפי נקודות</p>
+        <p className="mt-1 text-sm text-slate-400">כל המנחשים ב-Tay May Live, מדורגים לפי נקודות</p>
       </div>
 
       {leaderboard === null ? (

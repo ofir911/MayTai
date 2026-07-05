@@ -20,7 +20,7 @@ export function Header() {
         <Link href="/" className="flex items-center gap-2">
           <span className="text-2xl">🏆</span>
           <span className="text-lg font-extrabold tracking-tight text-amber-400">
-            Tay<span className="text-slate-100">Live</span>
+            Tay May <span className="text-slate-100">Live</span>
           </span>
         </Link>
 

@@ -39,7 +39,7 @@ export function NicknameGate({ children }: { children: ReactNode }) {
         className="w-full max-w-sm rounded-2xl border border-amber-500/20 bg-slate-900 p-6 shadow-2xl"
       >
         <div className="mb-1 text-2xl">⚽🏆</div>
-        <h2 className="text-xl font-bold text-amber-400">ברוכים הבאים ל-TayLive</h2>
+        <h2 className="text-xl font-bold text-amber-400">ברוכים הבאים ל-Tay May Live</h2>
         <p className="mt-1 text-sm text-slate-400">
           בחרו כינוי כדי לנחש תוצאות, לעקוב אחרי הלייב ולהזמין חברים
         </p>
