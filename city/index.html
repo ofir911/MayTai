@@ -718,6 +718,22 @@
     if(c<COLS-1) out.push(idx+1);
     return out;
   }
+  // Vehicles also treat diagonally-touching road tiles as connected (unlike the
+  // orthogonal-only adjacency used for income bonuses) - players naturally lay
+  // road on the diagonal on an isometric grid, and a car stranded on a
+  // diagonal-only connection looks exactly like "cars don't drive on the road".
+  function neighbors8(idx){
+    var r = Math.floor(idx/COLS), c = idx % COLS, out = [];
+    for(var dr=-1; dr<=1; dr++){
+      for(var dc=-1; dc<=1; dc++){
+        if(dr === 0 && dc === 0) continue;
+        var nr = r+dr, nc = c+dc;
+        if(nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+        out.push(nr*COLS + nc);
+      }
+    }
+    return out;
+  }
 
   function computeStats(){
     var pop = 0, moodRaw = 50, positiveIncome = 0, upkeep = 0;
@@ -1041,7 +1057,7 @@
     vEl.className = "vehicle";
     vEl.innerHTML = carHTML();
     layerActors.appendChild(vEl);
-    var opts = neighbors(startIdx).filter(function(n){ return roadSet.has(n); });
+    var opts = neighbors8(startIdx).filter(function(n){ return roadSet.has(n); });
     var t = opts.length ? opts[Math.floor(Math.random()*opts.length)] : startIdx;
     return { el:vEl, r:r0, c:c0, target:{ r:Math.floor(t/COLS), c:t%COLS }, fromIdx:startIdx };
   }
@@ -1075,8 +1091,8 @@
     var speed = v.wiggle ? 0.5 : 1.5;
     if(dist < 0.03){
       var curIdx = Math.round(v.r)*COLS + Math.round(v.c);
-      var opts = neighbors(curIdx).filter(function(n){ return roadSet.has(n) && n !== v.fromIdx; });
-      if(!opts.length) opts = neighbors(curIdx).filter(function(n){ return roadSet.has(n); });
+      var opts = neighbors8(curIdx).filter(function(n){ return roadSet.has(n) && n !== v.fromIdx; });
+      if(!opts.length) opts = neighbors8(curIdx).filter(function(n){ return roadSet.has(n); });
       if(opts.length){
         v.wiggle = false;
         var next = opts[Math.floor(Math.random()*opts.length)];
