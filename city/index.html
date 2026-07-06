@@ -20,7 +20,8 @@
     --warn:#e0aa4a;
     --bad:#d16a4e;
     --floor:#173a63;
-    --floor-road:#132537;
+    --floor-road:#34383e;
+    --curb:#8a929c;
     --floor-park:#1d4534;
     --floor-water:#1a4d6e;
     --radius:2px;
@@ -44,7 +45,8 @@
       --warn:#a06a1c;
       --bad:#a13a26;
       --floor:#cfd8da;
-      --floor-road:#aab4b8;
+      --floor-road:#4b4f55;
+      --curb:#d8dbde;
       --floor-park:#bcd2bb;
       --floor-water:#a9cbdd;
     }
@@ -55,7 +57,7 @@
     --line:#86cfe6; --line-soft:rgba(134,207,230,.32); --line-faint:rgba(134,207,230,.14);
     --ink:#eaf5fb; --ink-dim:#9fc0d6;
     --gold:#e0aa4a; --good:#68c17c; --warn:#e0aa4a; --bad:#d16a4e;
-    --floor:#173a63; --floor-road:#132537; --floor-park:#1d4534; --floor-water:#1a4d6e;
+    --floor:#173a63; --floor-road:#34383e; --curb:#8a929c; --floor-park:#1d4534; --floor-water:#1a4d6e;
   }
   :root[data-theme="light"]{
     color-scheme: light;
@@ -63,7 +65,7 @@
     --line:#1c4d7a; --line-soft:rgba(28,77,122,.32); --line-faint:rgba(28,77,122,.14);
     --ink:#132230; --ink-dim:#4d6577;
     --gold:#a06a1c; --good:#2f8f52; --warn:#a06a1c; --bad:#a13a26;
-    --floor:#cfd8da; --floor-road:#aab4b8; --floor-park:#bcd2bb; --floor-water:#a9cbdd;
+    --floor:#cfd8da; --floor-road:#4b4f55; --curb:#d8dbde; --floor-park:#bcd2bb; --floor-water:#a9cbdd;
   }
 
   *{ box-sizing:border-box; }
@@ -301,7 +303,17 @@
     transition:filter .15s ease;
   }
   @media (prefers-reduced-motion: reduce){ .iso-floor{ transition:none; } }
-  .iso-floor.road{ background:var(--floor-road); background-image:repeating-linear-gradient(to right, rgba(234,245,251,.4) 0 5px, transparent 5px 14px); background-position:center; }
+  .iso-floor.road{
+    border-color:transparent;
+    background:linear-gradient(to bottom, var(--curb) 0 17%, var(--floor-road) 17% 83%, var(--curb) 83% 100%);
+  }
+  .iso-floor.road::after{
+    content:"";
+    position:absolute;
+    left:6%; right:6%; top:calc(50% - 1.5px);
+    height:3px;
+    background-image:repeating-linear-gradient(to right, rgba(255,255,255,.9) 0 7px, transparent 7px 16px);
+  }
   .iso-floor.park{ background:var(--floor-park); }
   .iso-floor.water{ background:var(--floor-water); }
   .iso-tile.hovered .iso-floor{ filter:brightness(1.35); }
@@ -565,7 +577,6 @@
 
   var SAVE_KEY = "blueprint-city-v2";
   var TILE = 54, GAP = 0, STEP = TILE + GAP;
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var ICONS = {
     road: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="25" x2="28" y2="25"></line><line x1="4" y1="7" x2="28" y2="7"></line><line x1="16" y1="7" x2="16" y2="25" stroke-dasharray="4 3"></line></svg>',
@@ -601,11 +612,11 @@
   var ORDER = ["road","house","shop","school","park","restaurant","police","apartment","factory","stadium","mall","airport","marina"];
 
   var STAGES = [
-    { name:"כפר",         cols:7,  rows:5, popReq:0 },
-    { name:"עיירה",       cols:9,  rows:6, popReq:15 },
-    { name:"עיר",         cols:11, rows:7, popReq:45 },
-    { name:"מטרופולין",   cols:13, rows:8, popReq:90 },
-    { name:"רב-עיר",      cols:15, rows:9, popReq:160 }
+    { name:"כפר",         cols:9,  rows:6,  popReq:0 },
+    { name:"עיירה",       cols:11, rows:8,  popReq:15 },
+    { name:"עיר",         cols:14, rows:9,  popReq:45 },
+    { name:"מטרופולין",   cols:17, rows:11, popReq:90 },
+    { name:"רב-עיר",      cols:20, rows:13, popReq:160 }
   ];
 
   var VISUAL = {
@@ -1029,15 +1040,22 @@
   function updateVehicle(v, dt, roadSet){
     var dx = v.target.c - v.c, dy = v.target.r - v.r;
     var dist = Math.hypot(dx, dy);
-    var speed = 1.5;
+    var speed = v.wiggle ? 0.5 : 1.5;
     if(dist < 0.03){
       var curIdx = Math.round(v.r)*COLS + Math.round(v.c);
       var opts = neighbors(curIdx).filter(function(n){ return roadSet.has(n) && n !== v.fromIdx; });
       if(!opts.length) opts = neighbors(curIdx).filter(function(n){ return roadSet.has(n); });
       if(opts.length){
+        v.wiggle = false;
         var next = opts[Math.floor(Math.random()*opts.length)];
         v.fromIdx = curIdx;
         v.target = { r:Math.floor(next/COLS), c:next%COLS };
+      } else {
+        // no connected road tile to drive to (isolated/dead-end segment) -
+        // shuffle gently in place so the car never looks frozen/broken.
+        v.wiggle = true;
+        var baseR = Math.round(v.r), baseC = Math.round(v.c);
+        v.target = { r: baseR + (Math.random()*0.5-0.25), c: baseC + (Math.random()*0.5-0.25) };
       }
     } else {
       var step = Math.min(1, speed*dt/dist);
@@ -1114,7 +1132,7 @@
     updatePlane(dt);
     requestAnimationFrame(animFrame);
   }
-  if(!reduceMotion) requestAnimationFrame(animFrame);
+  requestAnimationFrame(animFrame);
 
   function renderCatalog(pop){
     el.catalogPanel.innerHTML = "";
